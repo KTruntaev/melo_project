@@ -60,7 +60,19 @@ from marketsim.egta.solvers.equilibria import replicator_dynamics as ms_rd
 from marketsim.game.role_symmetric_game import RoleSymmetricGame
 from marketsim.egta.simulators.melo_wrapper import MeloSimulator
 
-SEED_ROOTS = [
+# NEW-vs-OLD comparison: by default this points at the ORIGINAL paper result
+# dirs (so the old DPR table reproduces unchanged). To build the table from the
+# NEW simulator instead, set the env var before running make_dpr_game_csv.py,
+# e.g.:
+#     MELO_SEED_ROOTS=results/rsg_mobi_zi_egta_batch \
+#         python analysis/make_dpr_game_csv.py --hp 20 --out new_hp20.csv
+# (comma- or colon-separated to pool several roots). Run once per source, then
+# diff the two output tables — do NOT mix old+new in one list (they get pooled).
+_env_roots = os.environ.get("MELO_SEED_ROOTS", "").strip()
+if _env_roots:
+    SEED_ROOTS = [r for r in re.split(r"[,:]", _env_roots) if r]
+else:
+    SEED_ROOTS = [
     "result_two_role_still_role_symmetric_3",
    # "result_two_role_still_role_symmetric_3_20k",
     "result_two_role_still_role_symmetric_4",
@@ -68,7 +80,7 @@ SEED_ROOTS = [
     "result_two_role_still_role_symmetric_5",
    # "result_two_role_still_role_symmetric_5_20k",
     "result_two_role_still_role_symmetric_6",
-   # "result_two_role_still_role_symmetric_6_20k", 
+   # "result_two_role_still_role_symmetric_6_20k",
     "result_two_role_still_role_symmetric_7",
    # "result_two_role_still_role_symmetric_7_20k",
     # "result_two_role_still_role__1_hbl_symmetric_3",

@@ -148,8 +148,9 @@ def run_role_symmetric_mobi_zi_egta(holding_periods=None, *, output_root="result
     """
     Run EGTA with role symmetric games where both MOBI and ZI agents are strategic.
     """
-    num_strategic_mobi = 10
-    num_strategic_zi = 15
+    # Paper config (ICAIF '25, Sec 5.1): 28 MOBI + 40 background traders.
+    num_strategic_mobi = 28
+    num_strategic_zi = 40
 
 
     if holding_periods is None:
@@ -209,12 +210,12 @@ def run_role_symmetric_mobi_zi_egta(holding_periods=None, *, output_root="result
             holding_period=holding_period,       
             num_background_zi=0,  
             num_background_hbl=0, 
-            reps=10000,
+            reps=50000,  # paper: R = 50,000 Monte-Carlo reps per profile
             mobi_strategies=mobi_strategies,
             zi_strategies=zi_strategies,
             log_profile_details=True,
             num_workers=n_workers,
-            parallel=False,
+            parallel=True,  # multiprocess reps across SLURM cores (50k reps/profile)
             #price_based_updates=False
             #force_symmetric=True
         )
@@ -778,8 +779,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run role-symmetric MOBI×ZI EGTA experiment(s).")
     parser.add_argument("--holding-period", type=int, default=None,
                         help="Single holding period to analyse. Overrides --holding-periods if provided.")
-    parser.add_argument("--holding-periods", type=int, nargs="*", default=[0,10,100],
-                        help="Space-separated list of holding periods to analyse in sequence.")
+    parser.add_argument("--holding-periods", type=int, nargs="*", default=list(range(0, 381, 20)),
+                        help="Space-separated list of holding periods to analyse in sequence "
+                             "(paper sweep: 0, 20, 40, ..., 380).")
     parser.add_argument("--output-root", type=str, default="results_1_run/rsg_mobi_zi_egta_test_large_strats",
                         help="Root directory where results will be stored.")
     parser.add_argument("--seed", type=int, default=42,
